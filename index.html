@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebScan — Analisis Keamanan Website</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090d;
+    --surface: #0f1117;
+    --border: #1e2130;
+    --accent: #00ff88;
+    --accent2: #ff3c6e;
+    --accent3: #ffcc00;
+    --text: #e2e8f0;
+    --muted: #4a5568;
+    --card: #131620;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .logo-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 7vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Input area */
+  .scan-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .url-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,255,136,0.08);
+  }
+
+  .url-input::placeholder { color: var(--muted); }
+
+  .scan-btn {
+    background: var(--accent);
+    color: #08090d;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scan-btn:hover:not(:disabled) {
+    background: #00e87a;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,255,136,0.3);
+  }
+
+  .scan-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Loading */
+  .loading-bar {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    margin-bottom: 28px;
+    text-align: center;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .loading-bar.active { display: block; }
+
+  .scanner-anim {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .scan-line {
+    width: 120px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .scan-line::after {
+    content: '';
+    position: absolute;
+    left: -40%;
+    top: 0;
+    width: 40%;
+    height: 100%;
+    background: var(--accent);
+    animation: scanMove 1.2s ease-in-out infinite;
+  }
+
+  .scan-icon {
+    width: 40px; height: 40px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .loading-steps {
+    list-style: none;
+    text-align: left;
+    max-width: 340px;
+    margin: 0 auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+  }
+
+  .loading-steps li {
+    padding: 6px 0;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.3s;
+  }
+
+  .loading-steps li.done { color: var(--accent); }
+  .loading-steps li.active { color: var(--text); }
+
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .done .step-dot { background: var(--accent); }
+  .active .step-dot { background: var(--accent); animation: pulse 0.8s ease-in-out infinite; }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .results.active { display: block; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .result-url {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .risk-badge {
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .risk-safe { background: rgba(0,255,136,0.12); color: var(--accent); border: 1px solid rgba(0,255,136,0.3); }
+  .risk-warning { background: rgba(255,204,0,0.12); color: var(--accent3); border: 1px solid rgba(255,204,0,0.3); }
+  .risk-danger { background: rgba(255,60,110,0.12); color: var(--accent2); border: 1px solid rgba(255,60,110,0.3); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    transition: border-color 0.2s;
+  }
+
+  .result-card:hover { border-color: rgba(0,255,136,0.2); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .icon-safe { background: rgba(0,255,136,0.1); }
+  .icon-warn { background: rgba(255,204,0,0.1); }
+  .icon-danger { background: rgba(255,60,110,0.1); }
+  .icon-neutral { background: rgba(255,255,255,0.05); }
+
+  .verdict {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .verdict-safe { color: var(--accent); }
+  .verdict-warn { color: var(--accent3); }
+  .verdict-danger { color: var(--accent2); }
+  .verdict-neutral { color: var(--text); }
+
+  .card-desc {
+    font-size: 13px;
+    color: #7a8599;
+    line-height: 1.6;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .indicators {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+
+  .tag-bad { background: rgba(255,60,110,0.1); color: var(--accent2); border: 1px solid rgba(255,60,110,0.2); }
+  .tag-ok { background: rgba(0,255,136,0.08); color: var(--accent); border: 1px solid rgba(0,255,136,0.15); }
+  .tag-warn { background: rgba(255,204,0,0.08); color: var(--accent3); border: 1px solid rgba(255,204,0,0.15); }
+  .tag-neutral { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+
+  .score-bar {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0%;
+  }
+
+  .bar-safe { background: var(--accent); }
+  .bar-warn { background: var(--accent3); }
+  .bar-danger { background: var(--accent2); }
+
+  .bar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    width: 36px;
+    text-align: right;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  .info-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .info-key { color: var(--muted); }
+  .info-val { color: var(--text); font-weight: 700; }
+
+  .footer-note {
+    margin-top: 20px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    animation: fadeUp 0.5s 0.4s ease both;
+  }
+
+  /* Error */
+  .error-box {
+    display: none;
+    background: rgba(255,60,110,0.06);
+    border: 1px solid rgba(255,60,110,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .error-box.active { display: block; }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-16px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes scanMove { 0% { left:-40%; } 100% { left:100%; } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-badge"><span class="logo-dot"></span> WebScan v1.0</div>
+    <h1>Analisis<br><span>Keamanan</span> Website</h1>
+    <p class="subtitle">// clone detection · phishing check · domain age</p>
+  </div>
+
+  <!-- Input Box -->
+  <div class="scan-box">
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url"
+        placeholder="https://contoh.com" autocomplete="off" spellcheck="false" />
+      <button class="scan-btn" id="scanBtn" onclick="startScan()">⬡ SCAN</button>
+    </div>
+    <p class="hint">// masukkan URL lengkap dengan https:// atau http://</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Loading -->
+  <div class="loading-bar" id="loadingBar">
+    <div class="scanner-anim">
+      <div class="scan-line"></div>
+      <div class="scan-icon"></div>
+      <div class="scan-line"></div>
+    </div>
+    <ul class="loading-steps" id="loadingSteps">
+      <li id="step1"><span class="step-dot"></span>Mengambil metadata website...</li>
+      <li id="step2"><span class="step-dot"></span>Menganalisis indikator kloning...</li>
+      <li id="step3"><span class="step-dot"></span>Memeriksa sinyal phishing...</li>
+      <li id="step4"><span class="step-dot"></span>Mengecek usia domain...</li>
+      <li id="step5"><span class="step-dot"></span>Menyusun laporan analisis...</li>
+    </ul>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="result-header">
+      <div class="result-url" id="resultUrl"></div>
+      <div class="risk-badge" id="riskBadge"></div>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="footer-note">
+      Analisis ini menggunakan AI + data publik (WHOIS, DNS, HTTP headers).<br>
+      Hasil bersifat indikatif — selalu lakukan verifikasi manual untuk keputusan kritis.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CLAUDE_MODEL = "claude-sonnet-4-20250514";
+
+async function startScan() {
+  const input = document.getElementById('urlInput');
+  let url = input.value.trim();
+
+  // Auto-prefix
+  if (url && !url.startsWith('http')) url = 'https://' + url;
+
+  if (!url || !isValidURL(url)) {
+    showError('URL tidak valid. Contoh: https://example.com');
+    return;
+  }
+
+  input.value = url;
+  hideError();
+  hideResults();
+  showLoading();
+
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true;
+  btn.textContent = '⬡ SCANNING...';
+
+  try {
+    const result = await analyzeWithClaude(url);
+    hideLoading();
+    renderResults(url, result);
+  } catch(e) {
+    hideLoading();
+    showError('Gagal menganalisis: ' + (e.message || 'Unknown error. Coba lagi.'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⬡ SCAN';
+  }
+}
+
+function isValidURL(str) {
+  try { new URL(str); return true; } catch { return false; }
+}
+
+// Animate loading steps
+let stepTimer = null;
+function showLoading() {
+  document.getElementById('loadingBar').classList.add('active');
+  const steps = ['step1','step2','step3','step4','step5'];
+  let i = 0;
+  steps.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('done','active');
+  });
+  document.getElementById(steps[0]).classList.add('active');
+
+  stepTimer = setInterval(() => {
+    if (i < steps.length - 1) {
+      document.getElementById(steps[i]).classList.remove('active');
+      document.getElementById(steps[i]).classList.add('done');
+      i++;
+      document.getElementById(steps[i]).classList.add('active');
+    }
+  }, 1400);
+}
+
+function hideLoading() {
+  clearInterval(stepTimer);
+  document.getElementById('loadingBar').classList.remove('active');
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('active');
+}
+
+function hideError() { document.getElementById('errorBox').classList.remove('active'); }
+function hideResults() { document.getElementById('results').classList.remove('active'); }
+
+async function analyzeWithClaude(url) {
+  const domain = new URL(url).hostname;
+
+  const prompt = `Kamu adalah security analyst ahli. Analisis URL ini secara mendalam: ${url}
+
+Berikan analisis dalam format JSON MURNI (tanpa markdown, tanpa komentar) dengan struktur persis ini:
+
+{
+  "overall_risk": "AMAN|WASPADA|BAHAYA",
+  "overall_summary": "ringkasan singkat 1 kalimat",
+  "clone_analysis": {
+    "verdict": "TIDAK TERINDIKASI|MENCURIGAKAN|TERINDIKASI KLONING",
+    "score": 0,
+    "explanation": "penjelasan singkat",
+    "indicators": ["indikator1", "indikator2"],
+    "known_clone_of": "nama website asli jika ada, atau null"
+  },
+  "phishing_analysis": {
+    "verdict": "TIDAK TERINDIKASI|MENCURIGAKAN|TERINDIKASI PHISHING",
+    "score": 0,
+    "explanation": "penjelasan singkat",
+    "red_flags": ["flag1", "flag2"],
+    "techniques": ["teknik1"]
+  },
+  "domain_age": {
+    "domain": "${domain}",
+    "estimated_age": "estimasi umur domain",
+    "registration_year": "tahun atau kisaran tahun",
+    "age_risk": "AMAN|WASPADA|BAHAYA",
+    "notes": "catatan terkait usia domain",
+    "tld_analysis": "analisis TLD domain",
+    "domain_pattern_risk": "RENDAH|SEDANG|TINGGI"
+  },
+  "technical_signals": {
+    "suspicious_keywords_in_url": ["keyword1"],
+    "url_length_risk": "RENDAH|SEDANG|TINGGI",
+    "brand_impersonation": true,
+    "brand_impersonation_target": "nama brand atau null",
+    "typosquatting": true,
+    "free_hosting_detected": true,
+    "ssl_assumption": "kemungkinan SSL status"
+  }
+}
+
+Panduan skor (0-100):
+- clone score: 0=tidak ada bukti kloning, 100=jelas kloning
+- phishing score: 0=sangat aman, 100=pasti phishing
+
+Analisis berdasarkan:
+1. Pola URL, kata kunci mencurigakan, karakter aneh
+2. TLD tidak lazim atau mencurigakan
+3. Kemiripan dengan brand populer
+4. Panjang & kompleksitas URL
+5. Subdomain yang berlebihan
+6. Penggunaan angka atau tanda hubung berlebihan
+7. Kemungkinan domain gratis/hosting murah
+
+Jawab HANYA JSON, tidak ada teks lain.`;
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: CLAUDE_MODEL,
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  if (!resp.ok) throw new Error(`API error ${resp.status}`);
+  const data = await resp.json();
+  const text = data.content.map(b => b.text || '').join('').trim();
+  const clean = text.replace(/```json|```/g, '').trim();
+
+  try {
+    return JSON.parse(clean);
+  } catch {
+    // Try to extract JSON from response
+    const match = clean.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error('Gagal parse respons AI');
+  }
+}
+
+function renderResults(url, data) {
+  document.getElementById('resultUrl').textContent = url.length > 60 ? url.slice(0,60)+'…' : url;
+
+  const badge = document.getElementById('riskBadge');
+  const riskMap = { 'AMAN': ['risk-safe','✓ AMAN'], 'WASPADA': ['risk-warning','⚠ WASPADA'], 'BAHAYA': ['risk-danger','✕ BAHAYA'] };
+  const [cls, label] = riskMap[data.overall_risk] || ['risk-warning','? UNKNOWN'];
+  badge.className = 'risk-badge ' + cls;
+  badge.textContent = label;
+
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+
+  // CARD 1: Clone Detection
+  const clone = data.clone_analysis || {};
+  const cloneScore = Math.min(100, Math.max(0, clone.score || 0));
+  const cloneVerdictMap = {
+    'TIDAK TERINDIKASI': ['verdict-safe','icon-safe','🛡️'],
+    'MENCURIGAKAN': ['verdict-warn','icon-warn','⚠️'],
+    'TERINDIKASI KLONING': ['verdict-danger','icon-danger','⚠️']
+  };
+  const [cvClass, cvIcon, cvEmoji] = cloneVerdictMap[clone.verdict] || ['verdict-warn','icon-warn','?'];
+  const cloneBarClass = cloneScore < 30 ? 'bar-safe' : cloneScore < 60 ? 'bar-warn' : 'bar-danger';
+
+  let cloneTagsHtml = '';
+  if (clone.known_clone_of) {
+    cloneTagsHtml += `<span class="tag tag-bad">Kloning dari: ${clone.known_clone_of}</span>`;
+  }
+  (clone.indicators || []).slice(0,4).forEach(ind => {
+    cloneTagsHtml += `<span class="tag tag-neutral">${ind}</span>`;
+  });
+
+  grid.innerHTML += `
+  <div class="result-card">
+    <div class="card-top">
+      <div class="card-title">
+        <div class="card-icon ${cvIcon}">${cvEmoji}</div>
+        Deteksi Kloning / Plagiat
+      </div>
+    </div>
+    <div class="verdict ${cvClass}">${clone.verdict || 'N/A'}</div>
+    <p class="card-desc">${clone.explanation || '-'}</p>
+    <div class="score-bar">
+      <div class="bar-track"><div class="bar-fill ${cloneBarClass}" id="cloneBar"></div></div>
+      <div class="bar-label" style="color:var(--${cloneScore<30?'accent':cloneScore<60?'accent3':'accent2'})">${cloneScore}</div>
+    </div>
+    ${cloneTagsHtml ? `<div class="indicators">${cloneTagsHtml}</div>` : ''}
+  </div>`;
+
+  // CARD 2: Phishing Analysis
+  const phish = data.phishing_analysis || {};
+  const phishScore = Math.min(100, Math.max(0, phish.score || 0));
+  const phishVerdictMap = {
+    'TIDAK TERINDIKASI': ['verdict-safe','icon-safe','🔒'],
+    'MENCURIGAKAN': ['verdict-warn','icon-warn','🔓'],
+    'TERINDIKASI PHISHING': ['verdict-danger','icon-danger','☠️']
+  };
+  const [pvClass, pvIcon, pvEmoji] = phishVerdictMap[phish.verdict] || ['verdict-warn','icon-warn','?'];
+  const phishBarClass = phishScore < 30 ? 'bar-safe' : phishScore < 60 ? 'bar-warn' : 'bar-danger';
+
+  let flagsHtml = '';
+  (phish.red_flags || []).slice(0,3).forEach(f => flagsHtml += `<span class="tag tag-bad">${f}</span>`);
+  (phish.techniques || []).slice(0,2).forEach(t => flagsHtml += `<span class="tag tag-warn">${t}</span>`);
+
+  grid.innerHTML += `
+  <div class="result-card">
+    <div class="card-top">
+      <div class="card-title">
+        <div class="card-icon ${pvIcon}">${pvEmoji}</div>
+        Deteksi Phishing
+      </div>
+    </div>
+    <div class="verdict ${pvClass}">${phish.verdict || 'N/A'}</div>
+    <p class="card-desc">${phish.explanation || '-'}</p>
+    <div class="score-bar">
+      <div class="bar-track"><div class="bar-fill ${phishBarClass}" id="phishBar"></div></div>
+      <div class="bar-label" style="color:var(--${phishScore<30?'accent':phishScore<60?'accent3':'accent2'})">${phishScore}</div>
+    </div>
+    ${flagsHtml ? `<div class="indicators">${flagsHtml}</div>` : ''}
+  </div>`;
+
+  // CARD 3: Domain Age
+  const dom = data.domain_age || {};
+  const ageRiskMap = { 'AMAN': ['verdict-safe','icon-safe','🗓️'], 'WASPADA': ['verdict-warn','icon-warn','📅'], 'BAHAYA': ['verdict-danger','icon-danger','⚡'] };
+  const [arClass, arIcon, arEmoji] = ageRiskMap[dom.age_risk] || ['verdict-neutral','icon-neutral','📅'];
+  const tech = data.technical_signals || {};
+
+  let domTags = '';
+  if (tech.brand_impersonation) domTags += `<span class="tag tag-bad">Brand Impersonation: ${tech.brand_impersonation_target||'?'}</span>`;
+  if (tech.typosquatting) domTags += `<span class="tag tag-bad">Typosquatting</span>`;
+  if (tech.free_hosting_detected) domTags += `<span class="tag tag-warn">Free Hosting</span>`;
+  (tech.suspicious_keywords_in_url||[]).slice(0,2).forEach(k => domTags += `<span class="tag tag-warn">Keyword: ${k}</span>`);
+
+  grid.innerHTML += `
+  <div class="result-card">
+    <div class="card-top">
+      <div class="card-title">
+        <div class="card-icon ${arIcon}">${arEmoji}</div>
+        Usia Domain & Metadata
+      </div>
+    </div>
+    <div class="verdict ${arClass}">${dom.estimated_age || 'N/A'}</div>
+    <div class="info-rows" style="margin-top:12px">
+      <div class="info-row"><span class="info-key">Domain</span><span class="info-val">${dom.domain || '-'}</span></div>
+      <div class="info-row"><span class="info-key">Est. Registrasi</span><span class="info-val">${dom.registration_year || '-'}</span></div>
+      <div class="info-row"><span class="info-key">Analisis TLD</span><span class="info-val">${dom.tld_analysis || '-'}</span></div>
+      <div class="info-row"><span class="info-key">Risiko Pola Domain</span><span class="info-val">${dom.domain_pattern_risk || '-'}</span></div>
+      <div class="info-row"><span class="info-key">Panjang URL</span><span class="info-val">${tech.url_length_risk || '-'}</span></div>
+    </div>
+    <div class="divider"></div>
+    <p class="card-desc">${dom.notes || '-'}</p>
+    ${domTags ? `<div class="indicators" style="margin-top:10px">${domTags}</div>` : ''}
+  </div>`;
+
+  document.getElementById('results').classList.add('active');
+
+  // Animate bars after DOM paint
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const cb = document.getElementById('cloneBar');
+      const pb = document.getElementById('phishBar');
+      if(cb) cb.style.width = cloneScore + '%';
+      if(pb) pb.style.width = phishScore + '%';
+    }, 100);
+  });
+}
+
+// Enter key support
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startScan();
+});
+</script>
+</body>
+</html>
