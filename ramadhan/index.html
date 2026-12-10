@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Ramadhan Tegal 2027 — Jadwal Imsak &amp; Sholat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eef4f1; --surface:#ffffff; --surface2:#f2f7f4; --ink:#12211b; --muted:#5c6f66;
+    --line:#dce7e0; --emerald:#0a5c44; --emerald-deep:#06392b; --emerald-soft:#e3f0e9;
+    --gold:#b98a1d; --gold-soft:#f7ecd2; --danger:#b3261e;
+    --shadow:0 10px 30px rgba(6,57,43,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a120f; --surface:#121e19; --surface2:#16241e; --ink:#ecf4ef; --muted:#9db3a8;
+      --line:#23362d; --emerald:#2fae86; --emerald-deep:#0a2e22; --emerald-soft:#173329;
+      --gold:#e3bc55; --gold-soft:#2c2412; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit; cursor:pointer; min-height:36px}
+  .wrap{max-width:680px; margin:0 auto; padding:18px 16px 8px}
+  @media (min-width:760px){ .wrap{max-width:760px; padding-top:28px} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; border-radius:28px; color:#f2f8f4;
+    background:linear-gradient(160deg,#0b6b4f 0%,#07402f 58%,#052e21 100%);
+    box-shadow:var(--shadow); padding:22px 20px 0;
+  }
+  .hero .stars{position:absolute; inset:0; opacity:.55; pointer-events:none}
+  .hero-top{position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+  .loc{display:flex; align-items:center; gap:8px; font-weight:700; font-size:15px}
+  .loc svg{flex:none}
+  .loc small{display:block; font-weight:500; color:#bcd8cb; font-size:12px; margin-top:1px}
+  .clock{text-align:right; font-variant-numeric:tabular-nums}
+  .clock b{font-size:18px; letter-spacing:.02em}
+  .clock small{display:block; color:#bcd8cb; font-size:11px; font-weight:600; letter-spacing:.08em}
+  .hero-mid{position:relative; text-align:center; padding:26px 4px 6px}
+  .crescent{margin:0 auto 10px; display:block}
+  .hero-eyebrow{margin:0; font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#e8cd7e}
+  .hero h1{margin:6px 0 4px; font-size:clamp(26px,6.4vw,36px); line-height:1.15; font-weight:800}
+  .hero-date{margin:0; color:#cfe5da; font-size:14px; font-weight:500}
+  .count-label{margin:22px 0 8px; font-size:13px; font-weight:600; color:#cfe5da}
+  .count-label b{color:#fff}
+  .countdown{display:flex; justify-content:center; gap:8px; font-variant-numeric:tabular-nums}
+  .cd-box{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); border-radius:16px; min-width:68px; padding:10px 6px 8px}
+  .cd-box b{display:block; font-size:30px; line-height:1; font-weight:800}
+  .cd-box span{display:block; margin-top:5px; font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#bcd8cb}
+  .progress{height:6px; border-radius:99px; background:rgba(255,255,255,.16); margin:20px 2px 0; overflow:hidden}
+  .progress i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#e8cd7e,#f4e2a8); transition:width 1s linear}
+  .progress-note{margin:8px 2px 0; font-size:12px; color:#bcd8cb; text-align:left}
+  .hero-stats{position:relative; display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:rgba(255,255,255,.14); margin:20px -20px 0}
+  .hero-stats div{background:rgba(4,38,28,.55); padding:14px 8px 16px; text-align:center}
+  .hero-stats span{display:block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#a9cbbc}
+  .hero-stats b{display:block; margin-top:4px; font-size:19px; font-variant-numeric:tabular-nums}
+  .hero-stats small{display:block; margin-top:2px; font-size:11px; color:#a9cbbc; font-variant-numeric:tabular-nums}
+
+  /* ---------- sections ---------- */
+  section{margin-top:26px; scroll-margin-top:16px}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 2px 12px}
+  .sec-head h2{margin:0; font-size:19px; font-weight:800; letter-spacing:-.01em}
+  .sec-head p{margin:0; font-size:12.5px; color:var(--muted); text-align:right}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+
+  /* day picker */
+  .day-nav{display:flex; align-items:center; gap:10px; padding:14px 14px 4px}
+  .day-nav .nav-btn{
+    width:42px; height:42px; flex:none; border-radius:14px; border:1px solid var(--line);
+    background:var(--surface2); color:var(--ink); font-size:18px; font-weight:700; line-height:1;
+  }
+  .day-nav .nav-btn:disabled{opacity:.35; cursor:default}
+  .day-title{flex:1; text-align:center; min-width:0}
+  .day-title b{display:block; font-size:16.5px}
+  .day-title span{display:block; margin-top:2px; font-size:12.5px; color:var(--muted)}
+  .badge{display:inline-block; margin-top:6px; padding:3px 10px; border-radius:99px; background:var(--gold-soft); color:var(--gold); font-size:11.5px; font-weight:700}
+  .badge[hidden]{display:none}
+  .badge.green{background:var(--emerald-soft); color:var(--emerald)}
+  .day-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:7px; padding:12px 14px 16px}
+  @media (min-width:560px){ .day-grid{grid-template-columns:repeat(10,1fr)} }
+  .day-chip{
+    border:1px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:13px; padding:7px 2px 6px; text-align:center; line-height:1.15;
+  }
+  .day-chip b{display:block; font-size:15px; font-variant-numeric:tabular-nums}
+  .day-chip span{display:block; font-size:9.5px; font-weight:600; color:var(--muted); margin-top:2px}
+  .day-chip.today{border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold)}
+  .day-chip.active{background:var(--emerald); border-color:var(--emerald); color:#fff}
+  .day-chip.active span{color:#cfe5da}
+  .day-chip.maybe{border-style:dashed}
+
+  /* prayer list */
+  .prayers{list-style:none; margin:0; padding:8px}
+  .prayers li{
+    display:flex; align-items:center; gap:13px; padding:12px 12px; border-radius:15px;
+  }
+  .prayers li + li{border-top:1px solid var(--line)}
+  .p-icon{
+    width:40px; height:40px; flex:none; border-radius:13px; display:grid; place-items:center;
+    background:var(--emerald-soft); color:var(--emerald);
+  }
+  .p-main{flex:1; min-width:0}
+  .p-main b{display:block; font-size:15.5px}
+  .p-main span{display:block; font-size:12px; color:var(--muted); margin-top:1px}
+  .p-time{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums}
+  .prayers li.next{background:var(--emerald-soft)}
+  .prayers li.next .p-icon{background:var(--emerald); color:#fff}
+  .prayers li.passed{opacity:.45}
+  .next-tag{font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--emerald); display:block; text-align:right; margin-top:2px}
+  .mini-counts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  .mini{padding:16px}
+  .mini span{display:block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+  .mini b{display:block; margin-top:6px; font-size:21px; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .mini small{display:block; margin-top:3px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .mini.gold b{color:var(--gold)}
+
+  /* imsakiyah list */
+  .imsak-head,.imsak-row{
+    display:grid; grid-template-columns:52px 1fr 62px 62px 62px; gap:8px; align-items:center;
+    padding:11px 14px; font-variant-numeric:tabular-nums;
+  }
+  .imsak-head{font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line)}
+  .imsak-row{width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); color:var(--ink); font-size:14px}
+  .imsak-row:last-child{border-bottom:0}
+  .imsak-row .ke{font-weight:800}
+  .imsak-row .ke small{display:block; font-weight:600; font-size:10px; color:var(--muted)}
+  .imsak-row .tgl{font-weight:600; font-size:13.5px}
+  .imsak-row .tgl small{display:block; font-weight:500; font-size:11px; color:var(--muted); margin-top:1px}
+  .imsak-row.active{background:var(--emerald-soft)}
+  .imsak-row.today-row{box-shadow:inset 3px 0 0 var(--gold)}
+  .imsak-row .buka{font-weight:800; color:var(--emerald)}
+  @media (max-width:420px){
+    .imsak-head,.imsak-row{grid-template-columns:44px 1fr 54px 54px 54px; padding-left:11px; padding-right:11px; font-size:13px}
+  }
+
+  /* reminders */
+  .rem-row{display:flex; align-items:center; gap:13px; padding:15px 16px}
+  .rem-row + .rem-row{border-top:1px solid var(--line)}
+  .rem-main{flex:1; min-width:0}
+  .rem-main b{display:block; font-size:15px}
+  .rem-main span{display:block; font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.45}
+  .switch{
+    width:54px; height:32px; flex:none; border-radius:99px; border:1px solid var(--line);
+    background:var(--surface2); position:relative; padding:0; transition:background .2s;
+  }
+  .switch::after{
+    content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25); transition:left .2s;
+  }
+  .switch[aria-checked="true"]{background:var(--emerald); border-color:var(--emerald)}
+  .switch[aria-checked="true"]::after{left:25px}
+  .lead-row{padding:15px 16px; border-top:1px solid var(--line)}
+  .lead-row b{font-size:15px}
+  .lead-pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:11px}
+  .pill{
+    border:1px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:99px; padding:8px 15px; font-size:13px; font-weight:700; min-height:38px;
+  }
+  .pill.active{background:var(--emerald); border-color:var(--emerald); color:#fff}
+  .rem-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:15px 16px; border-top:1px solid var(--line)}
+  .btn{
+    border-radius:14px; border:1px solid var(--line); background:var(--surface2); color:var(--ink);
+    font-weight:700; font-size:14px; padding:12px 10px; min-height:46px;
+  }
+  .btn.primary{background:var(--emerald); border-color:var(--emerald); color:#fff}
+  .rem-note{margin:0; padding:0 16px 16px; font-size:12.5px; color:var(--muted); line-height:1.55}
+
+  /* info + doa */
+  .info-list{list-style:none; margin:0; padding:6px 16px}
+  .info-list li{display:flex; gap:13px; padding:12px 0}
+  .info-list li + li{border-top:1px solid var(--line)}
+  .info-dot{width:9px; height:9px; border-radius:50%; background:var(--gold); flex:none; margin-top:6px}
+  .info-list b{display:block; font-size:14.5px}
+  .info-list span{display:block; font-size:13px; color:var(--muted); margin-top:2px; line-height:1.5}
+  .doa{padding:20px 18px; text-align:center}
+  .doa .arab{font-family:"Amiri",serif; font-size:24px; line-height:1.9; direction:rtl; margin:0 0 12px}
+  .doa .latin{margin:0; font-size:13.5px; font-style:italic; color:var(--muted); line-height:1.65}
+  .doa .arti{margin:10px 0 0; font-size:13.5px; line-height:1.65}
+  .source{margin:18px 4px 0; font-size:12px; color:var(--muted); line-height:1.65}
+  .source a{color:var(--emerald); font-weight:600}
+
+  /* toast */
+  .toast{
+    position:fixed; left:16px; right:16px; z-index:60; max-width:520px; margin:0 auto;
+    bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--emerald-deep); color:#eef7f2; border-radius:18px; padding:16px 18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.3); display:none;
+  }
+  .toast.show{display:block}
+  .toast b{display:block; font-size:16px}
+  .toast span{display:block; margin-top:3px; font-size:13px; color:#bcd8cb; line-height:1.5}
+  .toast button{margin-top:11px; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:11px; padding:8px 16px; font-weight:700; font-size:13px}
+
+  /* bottom nav */
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background:color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .bottom-nav .inner{max-width:680px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:4px}
+  .bottom-nav a{
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 2px 5px;
+    border-radius:14px; color:var(--muted); text-decoration:none; font-size:11px; font-weight:700; min-height:48px; justify-content:center;
+  }
+  .bottom-nav a.active{color:var(--emerald); background:var(--emerald-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======= HERO / COUNTDOWN ======= -->
+  <header class="hero" id="beranda">
+    <svg class="stars" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 400 300">
+      <g fill="#ffffff">
+        <circle cx="28" cy="36" r="1.6"/><circle cx="72" cy="18" r="1.1"/><circle cx="130" cy="44" r="1.4"/>
+        <circle cx="196" cy="22" r="1"/><circle cx="262" cy="40" r="1.5"/><circle cx="330" cy="20" r="1.1"/>
+        <circle cx="372" cy="58" r="1.6"/><circle cx="48" cy="96" r="1"/><circle cx="356" cy="112" r="1.2"/>
+        <circle cx="104" cy="76" r="0.9"/><circle cx="300" cy="84" r="0.9"/>
+      </g>
+    </svg>
+    <div class="hero-top">
+      <div class="loc">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8cd7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div>Kota Tegal<small>Jawa Tengah · WIB</small></div>
+      </div>
+      <div class="clock"><b id="clock">--:--:--</b><small id="clockDate">WIB</small></div>
+    </div>
+
+    <div class="hero-mid">
+      <svg class="crescent" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M33.5 5.5A19 19 0 1 0 42.5 33 15.2 15.2 0 0 1 33.5 5.5Z" fill="#e8cd7e"/>
+        <path d="M38 6l1.5 3.6L43 11l-3.5 1.4L38 16l-1.5-3.6L33 11l3.5-1.4Z" fill="#f4e2a8"/>
+      </svg>
+      <p class="hero-eyebrow">Ramadhan 1448 H</p>
+      <h1 id="heroTitle">Ramadhan Tegal 2027</h1>
+      <p class="hero-date" id="heroDate">Senin, 8 Februari — Senin, 8 Maret 2027</p>
+
+      <p class="count-label" id="countLabel">Menghitung…</p>
+      <div class="countdown" role="timer" aria-label="Hitung mundur">
+        <div class="cd-box"><b id="cdD">0</b><span>Hari</span></div>
+        <div class="cd-box"><b id="cdH">00</b><span>Jam</span></div>
+        <div class="cd-box"><b id="cdM">00</b><span>Menit</span></div>
+        <div class="cd-box"><b id="cdS">00</b><span>Detik</span></div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      <p class="progress-note" id="progressNote"></p>
+    </div>
+
+    <div class="hero-stats">
+      <div><span>Imsak</span><b id="statImsak">04.16</b><small id="statImsakDay">1 Ramadhan</small></div>
+      <div><span>Buka Puasa</span><b id="statBuka">18.08</b><small id="statBukaDay">Maghrib</small></div>
+      <div><span>Durasi</span><b id="statDurasi">13j 52m</b><small>Imsak → Buka</small></div>
+    </div>
+  </header>
+
+  <!-- ======= JADWAL HARIAN ======= -->
+  <section id="jadwal">
+    <div class="sec-head"><h2>Jadwal Sholat &amp; Imsak</h2><p id="jadwalHint">Pilih hari di bawah</p></div>
+    <div class="card">
+      <div class="day-nav">
+        <button class="nav-btn" id="prevDay" aria-label="Hari sebelumnya">‹</button>
+        <div class="day-title">
+          <b id="dayTitle">1 Ramadhan 1448 H</b>
+          <span id="daySub">Senin, 8 Februari 2027</span>
+          <span class="badge" id="dayBadge" hidden></span>
+        </div>
+        <button class="nav-btn" id="nextDay" aria-label="Hari berikutnya">›</button>
+      </div>
+      <div class="day-grid" id="dayGrid" aria-label="Pilih hari Ramadhan"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <ul class="prayers" id="prayerList"></ul>
+    </div>
+
+    <div class="mini-counts">
+      <div class="card mini">
+        <span>Countdown Imsak</span>
+        <b id="miniImsak">—</b>
+        <small id="miniImsakSub">—</small>
+      </div>
+      <div class="card mini gold">
+        <span>Countdown Buka Puasa</span>
+        <b id="miniBuka">—</b>
+        <small id="miniBukaSub">—</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= IMSAKIYAH ======= -->
+  <section id="imsakiyah">
+    <div class="sec-head"><h2>Jadwal Imsakiyah</h2><p>Ketuk baris untuk detail</p></div>
+    <div class="card" id="imsakCard">
+      <div class="imsak-head"><span>Hari</span><span>Tanggal</span><span>Imsak</span><span>Subuh</span><span>Buka</span></div>
+      <div id="imsakList"></div>
+    </div>
+  </section>
+
+  <!-- ======= PENGINGAT ======= -->
+  <section id="pengingat">
+    <div class="sec-head"><h2>Pengingat</h2><p id="notifStatus">Notifikasi belum aktif</p></div>
+    <div class="card">
+      <div class="rem-row">
+        <div class="rem-main"><b>Imsak &amp; Sahur</b><span>Pengingat sebelum batas akhir sahur.</span></div>
+        <button class="switch" role="switch" aria-checked="true" data-rem="imsak" aria-label="Pengingat imsak"></button>
+      </div>
+      <div class="rem-row">
+        <div class="rem-main"><b>Sholat 5 Waktu</b><span>Subuh, Dzuhur, Ashar, Maghrib, dan Isya.</span></div>
+        <button class="switch" role="switch" aria-checked="true" data-rem="sholat" aria-label="Pengingat sholat"></button>
+      </div>
+      <div class="rem-row">
+        <div class="rem-main"><b>Buka Puasa</b><span>Pengingat menjelang Maghrib / waktu berbuka.</span></div>
+        <button class="switch" role="switch" aria-checked="true" data-rem="buka" aria-label="Pengingat buka puasa"></button>
+      </div>
+      <div class="rem-row">
+        <div class="rem-main"><b>Tarawih</b><span>Setelah Isya, setiap malam Ramadhan.</span></div>
+        <button class="switch" role="switch" aria-checked="false" data-rem="tarawih" aria-label="Pengingat tarawih"></button>
+      </div>
+      <div class="lead-row">
+        <b>Ingatkan saya</b>
+        <div class="lead-pills" id="leadPills">
+          <button class="pill" data-lead="0">Tepat waktu</button>
+          <button class="pill active" data-lead="5">5 menit sebelum</button>
+          <button class="pill" data-lead="10">10 menit sebelum</button>
+          <button class="pill" data-lead="15">15 menit sebelum</button>
+          <button class="pill" data-lead="30">30 menit sebelum</button>
+        </div>
+      </div>
+      <div class="rem-actions">
+        <button class="btn primary" id="enableNotif">Aktifkan Notifikasi</button>
+        <button class="btn" id="testRem">Tes Pengingat</button>
+      </div>
+      <p class="rem-note">Pengingat berbunyi selama halaman ini terbuka di HP Papah. Aktifkan notifikasi agar tetap muncul sebagai pemberitahuan, dan jangan tutup halamannya menjelang imsak atau buka puasa.</p>
+    </div>
+  </section>
+
+  <!-- ======= INFO PENTING ======= -->
+  <section id="info">
+    <div class="sec-head"><h2>Tanggal Penting</h2><p>1448 H / 2027</p></div>
+    <div class="card">
+      <ul class="info-list">
+        <li><span class="info-dot"></span><div><b>Tarawih Pertama</b><span>Minggu malam, 7 Februari 2027 — setelah Isya pukul 19.21 WIB.</span></div></li>
+        <li><span class="info-dot"></span><div><b>1 Ramadhan — Puasa Pertama</b><span>Senin, 8 Februari 2027. Imsak 04.16, buka puasa 18.08 WIB.</span></div></li>
+        <li><span class="info-dot"></span><div><b>Nuzulul Qur'an (17 Ramadhan)</b><span>Rabu, 24 Februari 2027.</span></div></li>
+        <li><span class="info-dot"></span><div><b>10 Malam Terakhir</b><span>Mulai Sabtu malam, 27 Februari 2027 (malam ke-21) — waktu terbaik mencari Lailatul Qadar.</span></div></li>
+        <li><span class="info-dot"></span><div><b>Idul Fitri 1 Syawal 1448 H</b><span>Perkiraan Selasa, 9 Maret 2027 (29 hari) atau Rabu, 10 Maret 2027 bila Ramadhan digenapkan 30 hari. Tanggal resmi menunggu Sidang Isbat Kemenag.</span></div></li>
+      </ul>
+    </div>
+
+    <div class="card doa" style="margin-top:12px">
+      <p class="arab">اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</p>
+      <p class="latin">Allahumma laka shumtu, wa bika aamantu, wa 'alaa rizqika afthartu.</p>
+      <p class="arti">“Ya Allah, untuk-Mu aku berpuasa, kepada-Mu aku beriman, dan dengan rezeki-Mu aku berbuka.”</p>
+    </div>
+
+    <p class="source">
+      Jadwal dihitung untuk Kota Tegal (-6,8694, 109,1402) dengan metode Kementerian Agama RI
+      (Subuh 20°, Isya 18°) melalui data <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noopener">Aladhan</a>.
+      Ini jadwal perkiraan: waktu resmi dapat berbeda 1–2 menit, dan awal/akhir Ramadhan dapat bergeser
+      1 hari mengikuti keputusan Sidang Isbat Kemenag.
+    </p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="alert">
+  <b id="toastTitle">Pengingat</b>
+  <span id="toastBody"></span>
+  <button id="toastClose">Tutup</button>
+</div>
+
+<nav class="bottom-nav" aria-label="Navigasi">
+  <div class="inner">
+    <a href="#beranda" class="active" data-nav="beranda">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      Beranda
+    </a>
+    <a href="#jadwal" data-nav="jadwal">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      Jadwal
+    </a>
+    <a href="#imsakiyah" data-nav="imsakiyah">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Imsakiyah
+    </a>
+    <a href="#pengingat" data-nav="pengingat">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+      Pengingat
+    </a>
+  </div>
+</nav>
+
+<script>
+/* Data jadwal Kota Tegal, Ramadhan 1448 H (metode Kemenag RI via Aladhan).
+   Hari ke-30 = kemungkinan bila Ramadhan digenapkan 30 hari. */
+var DATA = [
+  {d:1,  date:"2027-02-08", imsak:"04:16", subuh:"04:26", terbit:"05:47", dzuhur:"11:58", ashar:"15:13", maghrib:"18:08", isya:"19:21"},
+  {d:2,  date:"2027-02-09", imsak:"04:16", subuh:"04:26", terbit:"05:47", dzuhur:"11:58", ashar:"15:13", maghrib:"18:08", isya:"19:20"},
+  {d:3,  date:"2027-02-10", imsak:"04:17", subuh:"04:27", terbit:"05:47", dzuhur:"11:58", ashar:"15:13", maghrib:"18:08", isya:"19:20"},
+  {d:4,  date:"2027-02-11", imsak:"04:17", subuh:"04:27", terbit:"05:47", dzuhur:"11:58", ashar:"15:12", maghrib:"18:08", isya:"19:20"},
+  {d:5,  date:"2027-02-12", imsak:"04:17", subuh:"04:27", terbit:"05:47", dzuhur:"11:58", ashar:"15:11", maghrib:"18:08", isya:"19:20"},
+  {d:6,  date:"2027-02-13", imsak:"04:17", subuh:"04:27", terbit:"05:48", dzuhur:"11:58", ashar:"15:11", maghrib:"18:08", isya:"19:19"},
+  {d:7,  date:"2027-02-14", imsak:"04:18", subuh:"04:28", terbit:"05:48", dzuhur:"11:58", ashar:"15:10", maghrib:"18:07", isya:"19:19"},
+  {d:8,  date:"2027-02-15", imsak:"04:18", subuh:"04:28", terbit:"05:48", dzuhur:"11:58", ashar:"15:10", maghrib:"18:07", isya:"19:19"},
+  {d:9,  date:"2027-02-16", imsak:"04:18", subuh:"04:28", terbit:"05:48", dzuhur:"11:58", ashar:"15:09", maghrib:"18:07", isya:"19:18"},
+  {d:10, date:"2027-02-17", imsak:"04:19", subuh:"04:29", terbit:"05:48", dzuhur:"11:57", ashar:"15:08", maghrib:"18:07", isya:"19:18"},
+  {d:11, date:"2027-02-18", imsak:"04:19", subuh:"04:29", terbit:"05:48", dzuhur:"11:57", ashar:"15:08", maghrib:"18:06", isya:"19:17"},
+  {d:12, date:"2027-02-19", imsak:"04:19", subuh:"04:29", terbit:"05:48", dzuhur:"11:57", ashar:"15:07", maghrib:"18:06", isya:"19:17"},
+  {d:13, date:"2027-02-20", imsak:"04:19", subuh:"04:29", terbit:"05:48", dzuhur:"11:57", ashar:"15:06", maghrib:"18:06", isya:"19:17"},
+  {d:14, date:"2027-02-21", imsak:"04:19", subuh:"04:29", terbit:"05:48", dzuhur:"11:57", ashar:"15:05", maghrib:"18:06", isya:"19:16"},
+  {d:15, date:"2027-02-22", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:57", ashar:"15:05", maghrib:"18:05", isya:"19:16"},
+  {d:16, date:"2027-02-23", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:57", ashar:"15:04", maghrib:"18:05", isya:"19:16"},
+  {d:17, date:"2027-02-24", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:57", ashar:"15:03", maghrib:"18:05", isya:"19:15", note:"Nuzulul Qur'an"},
+  {d:18, date:"2027-02-25", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:57", ashar:"15:02", maghrib:"18:04", isya:"19:15"},
+  {d:19, date:"2027-02-26", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:56", ashar:"15:01", maghrib:"18:04", isya:"19:14"},
+  {d:20, date:"2027-02-27", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:56", ashar:"15:00", maghrib:"18:04", isya:"19:14"},
+  {d:21, date:"2027-02-28", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:56", ashar:"14:59", maghrib:"18:03", isya:"19:13"},
+  {d:22, date:"2027-03-01", imsak:"04:20", subuh:"04:30", terbit:"05:49", dzuhur:"11:56", ashar:"14:58", maghrib:"18:03", isya:"19:13"},
+  {d:23, date:"2027-03-02", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:56", ashar:"14:57", maghrib:"18:02", isya:"19:12"},
+  {d:24, date:"2027-03-03", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:55", ashar:"14:58", maghrib:"18:02", isya:"19:12"},
+  {d:25, date:"2027-03-04", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:55", ashar:"14:58", maghrib:"18:02", isya:"19:11"},
+  {d:26, date:"2027-03-05", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:55", ashar:"14:59", maghrib:"18:01", isya:"19:11"},
+  {d:27, date:"2027-03-06", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:55", ashar:"14:59", maghrib:"18:01", isya:"19:11"},
+  {d:28, date:"2027-03-07", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:55", ashar:"14:59", maghrib:"18:00", isya:"19:10"},
+  {d:29, date:"2027-03-08", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:54", ashar:"15:00", maghrib:"18:00", isya:"19:10"},
+  {d:30, date:"2027-03-09", imsak:"04:21", subuh:"04:31", terbit:"05:49", dzuhur:"11:54", ashar:"15:00", maghrib:"18:00", isya:"19:09", maybe:true, note:"Bila digenapkan 30 hari"}
+];
+
+var EVENTS = [
+  {key:"imsak",   name:"Imsak",   sub:"Batas akhir sahur",        icon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>'},
+  {key:"subuh",   name:"Subuh",   sub:"Sholat Subuh",             icon:'<path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M2 21h20M4 18h16"/>'},
+  {key:"terbit",  name:"Terbit",  sub:"Matahari terbit (syuruq)", icon:'<circle cx="12" cy="14" r="4"/><path d="M12 6V4M5.6 8.6 4.2 7.2M18.4 8.6l1.4-1.4M2 20h20"/>'},
+  {key:"dzuhur",  name:"Dzuhur",  sub:"Sholat Dzuhur",            icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'},
+  {key:"ashar",   name:"Ashar",   sub:"Sholat Ashar",             icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'},
+  {key:"maghrib", name:"Maghrib", sub:"Buka puasa",               icon:'<path d="M12 9V3M8.5 5.5 12 9l3.5-3.5"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M2 21h20M4 18h16"/>'},
+  {key:"isya",    name:"Isya",    sub:"Sholat Isya & Tarawih",    icon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/><path d="M19 3v4M17 5h4"/>'}
+];
+
+var HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+var BULAN_S = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+function $(id){ return document.getElementById(id); }
+function pad(n){ return String(n).padStart(2,"0"); }
+function fmtTime(t){ return t.replace(":","."); }
+function parseDate(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function atTime(day, t){ var d=parseDate(day.date), p=t.split(":"); d.setHours(+p[0], +p[1], 0, 0); return d; }
+function dateLabel(day){ var d=parseDate(day.date); return HARI[d.getDay()]+", "+d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear(); }
+function dateShort(day){ var d=parseDate(day.date); return HARI[d.getDay()].slice(0,3)+", "+d.getDate()+" "+BULAN_S[d.getMonth()]; }
+
+/* Waktu sekarang di zona Asia/Jakarta, apa pun zona HP pengguna */
+function jakartaNow(){
+  try{
+    return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
+  }catch(e){ return new Date(); }
+}
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function todayIndex(now){
+  for(var i=0;i<DATA.length;i++){ if(sameDay(parseDate(DATA[i].date), now)) return i; }
+  return -1;
+}
+
+var selected = 0;
+(function initSelected(){
+  var now = jakartaNow(), ti = todayIndex(now);
+  if(ti >= 0) selected = ti;
+  else if(now > parseDate(DATA[DATA.length-1].date)) selected = DATA.length - 2;
+  else selected = 0;
+})();
+
+/* ---------- render: pilihan hari ---------- */
+function renderDayGrid(){
+  var now = jakartaNow(), ti = todayIndex(now), html = "";
+  DATA.forEach(function(day,i){
+    var d = parseDate(day.date);
+    html += '<button class="day-chip'+(i===selected?" active":"")+(i===ti?" today":"")+(day.maybe?" maybe":"")+'" data-day="'+i+'" aria-label="'+day.d+' Ramadhan, '+dateLabel(day)+(day.maybe?", bila digenapkan 30 hari":"")+'" aria-pressed="'+(i===selected)+'">'
+      + "<b>"+day.d+"</b><span>"+d.getDate()+" "+BULAN_S[d.getMonth()]+"</span></button>";
+  });
+  $("dayGrid").innerHTML = html;
+  Array.prototype.forEach.call($("dayGrid").querySelectorAll(".day-chip"), function(btn){
+    btn.addEventListener("click", function(){ selectDay(+btn.getAttribute("data-day")); });
+  });
+}
+
+function renderDay(){
+  var day = DATA[selected], now = jakartaNow(), ti = todayIndex(now);
+  $("dayTitle").textContent = day.d + " Ramadhan 1448 H";
+  $("daySub").textContent = dateLabel(day);
+  var badge = $("dayBadge");
+  if(selected === ti){ badge.hidden=false; badge.className="badge green"; badge.textContent="Hari ini"; }
+  else if(day.note){ badge.hidden=false; badge.className="badge"; badge.textContent=day.note; }
+  else badge.hidden = true;
+  $("prevDay").disabled = selected === 0;
+  $("nextDay").disabled = selected === DATA.length - 1;
+  $("jadwalHint").textContent = selected === ti ? "Jadwal hari ini" : "Melihat " + day.d + " Ramadhan";
+
+  /* statistik hero mengikuti hari terpilih */
+  $("statImsak").textContent = fmtTime(day.imsak);
+  $("statImsakDay").textContent = day.d + " Ramadhan";
+  $("statBuka").textContent = fmtTime(day.maghrib);
+  $("statBukaDay").textContent = "Maghrib · " + dateShort(day);
+  var dur = Math.round((atTime(day,day.maghrib) - atTime(day,day.imsak))/60000);
+  $("statDurasi").textContent = Math.floor(dur/60) + "j " + pad(dur%60) + "m";
+
+  /* daftar sholat */
+  var isToday = selected === ti;
+  var nextKey = null;
+  if(isToday){
+    for(var i=0;i<EVENTS.length;i++){
+      if(atTime(day, day[EVENTS[i].key]) > now){ nextKey = EVENTS[i].key; break; }
+    }
+  }
+  $("prayerList").innerHTML = EVENTS.map(function(ev){
+    var t = atTime(day, day[ev.key]);
+    var cls = ev.key===nextKey ? "next" : (isToday && t <= now ? "passed" : "");
+    return '<li class="'+cls+'">'
+      + '<span class="p-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ev.icon+"</svg></span>"
+      + '<span class="p-main"><b>'+ev.name+"</b><span>"+ev.sub+"</span></span>"
+      + '<span><span class="p-time">'+fmtTime(day[ev.key])+'</span>'
+      + (ev.key===nextKey ? '<span class="next-tag">Berikutnya</span>' : "")
+      + "</span></li>";
+  }).join("");
+
+  /* baris imsakiyah aktif */
+  Array.prototype.forEach.call($("imsakList").querySelectorAll(".imsak-row"), function(row,i){
+    row.classList.toggle("active", i===selected);
+  });
+  renderDayGrid();
+}
+
+function selectDay(i){
+  selected = Math.max(0, Math.min(DATA.length-1, i));
+  renderDay();
+}
+$("prevDay").addEventListener("click", function(){ selectDay(selected-1); });
+$("nextDay").addEventListener("click", function(){ selectDay(selected+1); });
+
+/* ---------- render: imsakiyah ---------- */
+(function renderImsakiyah(){
+  var now = jakartaNow(), ti = todayIndex(now);
+  $("imsakList").innerHTML = DATA.map(function(day,i){
+    return '<button class="imsak-row'+(i===ti?" today-row":"")+'" data-day="'+i+'" aria-label="Lihat jadwal '+day.d+' Ramadhan">'
+      + '<span class="ke">'+day.d+(day.maybe?"<small>kemungkinan</small>":"")+"</span>"
+      + '<span class="tgl">'+dateShort(day)+" 2027<small>"+(day.note || (i===ti?"Hari ini":""))+"</small></span>"
+      + "<span>"+fmtTime(day.imsak)+"</span><span>"+fmtTime(day.subuh)+'</span><span class="buka">'+fmtTime(day.maghrib)+"</span>"
+      + "</button>";
+  }).join("");
+  Array.prototype.forEach.call($("imsakList").querySelectorAll(".imsak-row"), function(row){
+    row.addEventListener("click", function(){
+      selectDay(+row.getAttribute("data-day"));
+      document.getElementById("jadwal").scrollIntoView({behavior:"smooth"});
+    });
+  });
+})();
+
+/* ---------- countdown ---------- */
+function nextOccurrence(key, now){
+  for(var i=0;i<DATA.length;i++){
+    var t = atTime(DATA[i], DATA[i][key]);
+    if(t > now) return {day:DATA[i], time:t};
+  }
+  return null;
+}
+function diffParts(ms){
+  var s = Math.max(0, Math.floor(ms/1000));
+  return { d:Math.floor(s/86400), h:Math.floor(s%86400/3600), m:Math.floor(s%3600/60), s:s%60 };
+}
+function diffText(ms){
+  var p = diffParts(ms);
+  if(p.d > 0) return p.d+" hari "+p.h+" jam lagi";
+  return pad(p.h)+":"+pad(p.m)+":"+pad(p.s)+" lagi";
+}
+
+function tick(){
+  var now = jakartaNow();
+  $("clock").textContent = pad(now.getHours())+"."+pad(now.getMinutes())+"."+pad(now.getSeconds());
+  $("clockDate").textContent = HARI[now.getDay()].slice(0,3)+", "+now.getDate()+" "+BULAN_S[now.getMonth()]+" "+now.getFullYear()+" · WIB";
+
+  var first = DATA[0], last = DATA[28]; /* 29 Ramadhan = perkiraan akhir */
+  var startDay = parseDate(first.date);
+  var endDay = parseDate(DATA[29].date); endDay.setDate(endDay.getDate()+1);
+  var ti = todayIndex(now);
+  var target = null, label = "", note = "", progress = 0;
+
+  if(now < startDay){
+    target = atTime(first, first.imsak);
+    label = "Menuju <b>Imsak 1 Ramadhan</b> · Senin, 8 Februari 2027";
+    $("heroTitle").textContent = "Ramadhan Tegal 2027";
+    $("heroDate").textContent = "Tarawih pertama Minggu malam, 7 Februari 2027";
+    var totalPre = target - new Date(now.getFullYear(),0,1);
+    progress = 0;
+    note = "Puasa pertama Senin, 8 Februari 2027 · Imsak "+fmtTime(first.imsak)+" · Buka "+fmtTime(first.maghrib)+" WIB";
+  } else if(now < endDay && ti >= 0){
+    var day = DATA[ti];
+    $("heroTitle").textContent = day.d + " Ramadhan 1448 H";
+    $("heroDate").textContent = dateLabel(day) + " · Kota Tegal";
+    var nextEv = null;
+    for(var i=0;i<EVENTS.length;i++){
+      var t = atTime(day, day[EVENTS[i].key]);
+      if(t > now){ nextEv = {ev:EVENTS[i], time:t}; break; }
+    }
+    if(nextEv){
+      target = nextEv.time;
+      label = "Menuju <b>"+nextEv.ev.name+"</b> pukul "+fmtTime(day[nextEv.ev.key])+" WIB"
+        + (nextEv.ev.key==="maghrib" ? " · waktu berbuka" : "");
+    } else if(ti+1 < DATA.length){
+      var nd = DATA[ti+1];
+      target = atTime(nd, nd.imsak);
+      label = "Menuju <b>Imsak "+nd.d+" Ramadhan</b> pukul "+fmtTime(nd.imsak)+" WIB";
+    }
+    var imsakT = atTime(day, day.imsak), bukaT = atTime(day, day.maghrib);
+    if(now < imsakT){ progress = 0; note = "Masih waktu sahur — imsak pukul "+fmtTime(day.imsak)+" WIB"; }
+    else if(now < bukaT){
+      progress = (now - imsakT) / (bukaT - imsakT) * 100;
+      note = "Sedang berpuasa · berbuka pukul "+fmtTime(day.maghrib)+" WIB ("+Math.floor(progress)+"% hari puasa terlewati)";
+    } else { progress = 100; note = "Sudah berbuka · Tarawih setelah Isya pukul "+fmtTime(day.isya)+" WIB"; }
+  } else {
+    $("heroTitle").textContent = "Idul Fitri 1448 H";
+    $("heroDate").textContent = "Taqabbalallahu minna wa minkum";
+    label = "Ramadhan 1448 H telah selesai";
+    target = null; progress = 100;
+    note = "Semoga ibadah puasa Papah diterima Allah SWT.";
+  }
+
+  if(target){
+    var p = diffParts(target - now);
+    $("cdD").textContent = p.d; $("cdH").textContent = pad(p.h);
+    $("cdM").textContent = pad(p.m); $("cdS").textContent = pad(p.s);
+  } else {
+    $("cdD").textContent = "0"; $("cdH").textContent = "00"; $("cdM").textContent = "00"; $("cdS").textContent = "00";
+  }
+  $("countLabel").innerHTML = label;
+  $("progressBar").style.width = Math.max(0, Math.min(100, progress)) + "%";
+  $("progressNote").textContent = note;
+
+  var ni = nextOccurrence("imsak", now), nb = nextOccurrence("maghrib", now);
+  $("miniImsak").textContent = ni ? diffText(ni.time - now) : "—";
+  $("miniImsakSub").textContent = ni ? ni.day.d+" Ramadhan · "+dateShort(ni.day)+" · "+fmtTime(ni.day.imsak)+" WIB" : "Ramadhan selesai";
+  $("miniBuka").textContent = nb ? diffText(nb.time - now) : "—";
+  $("miniBukaSub").textContent = nb ? nb.day.d+" Ramadhan · "+dateShort(nb.day)+" · "+fmtTime(nb.day.maghrib)+" WIB" : "Ramadhan selesai";
+
+  checkReminders(now);
+}
+
+/* ---------- pengingat ---------- */
+var reminders = { imsak:true, sholat:true, buka:true, tarawih:false };
+var leadMinutes = 5;
+var fired = {};
+var audioCtx = null;
+
+Array.prototype.forEach.call(document.querySelectorAll(".switch"), function(sw){
+  sw.addEventListener("click", function(){
+    var key = sw.getAttribute("data-rem");
+    reminders[key] = !reminders[key];
+    sw.setAttribute("aria-checked", String(reminders[key]));
+    if(reminders[key]) ensureAudio();
+  });
+});
+Array.prototype.forEach.call($("leadPills").querySelectorAll(".pill"), function(pill){
+  pill.addEventListener("click", function(){
+    leadMinutes = +pill.getAttribute("data-lead");
+    Array.prototype.forEach.call($("leadPills").querySelectorAll(".pill"), function(p){
+      p.classList.toggle("active", p===pill);
+    });
+    fired = {};
+  });
+});
+
+function ensureAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+  }catch(e){}
+}
+function beep(){
+  ensureAudio();
+  if(!audioCtx) return;
+  [0, 0.35, 0.7].forEach(function(offset){
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + offset);
+    gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + offset + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + offset + 0.3);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + offset);
+    osc.stop(audioCtx.currentTime + offset + 0.32);
+  });
+}
+function showToast(title, body){
+  $("toastTitle").textContent = title;
+  $("toastBody").textContent = body;
+  $("toast").classList.add("show");
+  beep();
+  if("Notification" in window && Notification.permission === "granted"){
+    try{ new Notification(title, {body:body}); }catch(e){}
+  }
+}
+$("toastClose").addEventListener("click", function(){ $("toast").classList.remove("show"); });
+$("testRem").addEventListener("click", function(){
+  showToast("Tes pengingat", "Begini bunyi dan tampilan pengingat imsak, sholat, dan buka puasa nanti, Pah.");
+});
+
+function updateNotifStatus(){
+  var el = $("notifStatus"), btn = $("enableNotif");
+  if(!("Notification" in window)){ el.textContent = "Notifikasi tidak didukung browser ini"; btn.disabled = true; return; }
+  if(Notification.permission === "granted"){ el.textContent = "Notifikasi aktif"; btn.textContent = "Notifikasi Aktif"; }
+  else if(Notification.permission === "denied"){ el.textContent = "Notifikasi diblokir di pengaturan browser"; btn.textContent = "Notifikasi Diblokir"; }
+  else el.textContent = "Notifikasi belum aktif";
+}
+$("enableNotif").addEventListener("click", function(){
+  ensureAudio();
+  if(!("Notification" in window)){ updateNotifStatus(); return; }
+  Notification.requestPermission().then(function(){
+    updateNotifStatus();
+    if(Notification.permission === "granted")
+      showToast("Notifikasi aktif", "Pengingat akan muncul selama halaman ini terbuka.");
+  });
+});
+updateNotifStatus();
+
+function reminderEventsFor(day){
+  var list = [];
+  if(reminders.imsak) list.push({id:day.date+"-imsak", time:atTime(day,day.imsak), title:"Sebentar lagi Imsak", body:"Imsak "+day.d+" Ramadhan pukul "+fmtTime(day.imsak)+" WIB. Selesaikan sahur Papah."});
+  if(reminders.sholat){
+    [["subuh","Subuh"],["dzuhur","Dzuhur"],["ashar","Ashar"],["maghrib","Maghrib"],["isya","Isya"]].forEach(function(pair){
+      list.push({id:day.date+"-"+pair[0], time:atTime(day,day[pair[0]]), title:"Waktu "+pair[1], body:"Sholat "+pair[1]+" untuk Kota Tegal pukul "+fmtTime(day[pair[0]])+" WIB."});
+    });
+  }
+  if(reminders.buka) list.push({id:day.date+"-buka", time:atTime(day,day.maghrib), title:"Waktu Buka Puasa", body:"Maghrib "+day.d+" Ramadhan pukul "+fmtTime(day.maghrib)+" WIB. Selamat berbuka, Pah."});
+  if(reminders.tarawih) list.push({id:day.date+"-tarawih", time:atTime(day,day.isya), title:"Tarawih", body:"Isya pukul "+fmtTime(day.isya)+" WIB, dilanjutkan sholat Tarawih."});
+  return list;
+}
+function checkReminders(now){
+  var ti = todayIndex(now);
+  [ti, ti+1].forEach(function(idx){
+    if(idx < 0 || idx >= DATA.length) return;
+    reminderEventsFor(DATA[idx]).forEach(function(ev){
+      var fireAt = new Date(ev.time.getTime() - leadMinutes*60000);
+      var key = ev.id + "-" + leadMinutes;
+      if(now >= fireAt && now < new Date(fireAt.getTime() + 60000) && !fired[key]){
+        fired[key] = true;
+        var when = leadMinutes === 0 ? "Sekarang" : leadMinutes + " menit lagi";
+        showToast(ev.title + " · " + when, ev.body);
+      }
+    });
+  });
+}
+
+/* ---------- navigasi bawah ---------- */
+var navLinks = document.querySelectorAll(".bottom-nav a");
+Array.prototype.forEach.call(navLinks, function(a){
+  a.addEventListener("click", function(){
+    Array.prototype.forEach.call(navLinks, function(x){ x.classList.toggle("active", x===a); });
+  });
+});
+if("IntersectionObserver" in window){
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        Array.prototype.forEach.call(navLinks, function(x){
+          x.classList.toggle("active", x.getAttribute("data-nav") === en.target.id);
+        });
+      }
+    });
+  }, {rootMargin:"-35% 0px -55% 0px"});
+  ["beranda","jadwal","imsakiyah","pengingat"].forEach(function(id){
+    var el = document.getElementById(id); if(el) obs.observe(el);
+  });
+}
+
+renderDay();
+tick();
+setInterval(tick, 1000);
+/* segarkan highlight "hari ini" tiap menit */
+setInterval(renderDay, 60000);
+</script>
+</body>
+</html>
